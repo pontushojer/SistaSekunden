@@ -38,9 +38,10 @@
         .line-dest { color: #c1deff; font-size: 3em; }
         .time-val { font-size: 4.2em; }
         .unit { color: #8b949e; font-size: 0.4em; }
-        .leave { white-space: nowrap; line-height: 1.15; border-radius: 6px; }
-        .leave.second { font-size: 0.7em; opacity: 0.85; }
-        .icon { font-size: 0.7em; }
+        .leave { white-space: nowrap; line-height: 1.2; border-radius: 6px; padding: 2px 0; }
+        /* Icon and number share one middle line so they stay vertically centred */
+        .icon, .num { display: inline-block; vertical-align: middle; line-height: 1; }
+        .icon { font-size: 0.75em; margin-right: 0.15em; }
         
         /* Legacy Colors */
         .red { color: #e05656; background-color: rgba(224, 86, 86, 0.05);}
@@ -58,10 +59,11 @@
             <table>
                 <tbody>
                     {% for d in departures %}
-                    {# Modes due soonest first #}
+                    {# Only the most pressing mode; bike shows once the walking window has passed #}
                     {% set opts = [] %}
                     {% if d.show_walk %}{% set _ = opts.append(("🚶", d.walk_leave_in, d.walk_color)) %}{% endif %}
                     {% if d.show_bike %}{% set _ = opts.append(("🚲", d.bike_leave_in, d.bike_color)) %}{% endif %}
+                    {% set best = (opts|sort(attribute=1))|first %}
                     <tr>
                         <td style="width: 58%;">
                             <div class="blue-text">{{ d.stop_name }}</div>
@@ -69,9 +71,9 @@
                         </td>
                         <td class="time-val" style="width: 17%;">{{ d.departure_minutes }}<span class="unit"> min</span></td>
                         <td class="time-val" style="width: 25%;">
-                            {% for o in opts|sort(attribute=1) %}
-                            <div class="leave {{ o[2] }}{% if not loop.first %} second{% endif %}"><span class="icon">{{ o[0] }}</span> {{ o[1] }}</div>
-                            {% endfor %}
+                            {% if best %}
+                            <div class="leave {{ best[2] }}"><span class="icon">{{ best[0] }}</span><span class="num">{{ best[1] }}</span></div>
+                            {% endif %}
                         </td>
                     </tr>
                     {% endfor %}
