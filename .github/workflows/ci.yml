@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dependencies (lockfile must be in sync)
+        run: uv sync --locked --python ${{ matrix.python-version }}
+
+      - name: Check dependency consistency
+        run: uv pip check
+
+      - name: Compile sources
+        run: uv run python -m compileall -q app.py sl_api.py
+
+      - name: Smoke test
+        run: uv run python tests/smoke_test.py
