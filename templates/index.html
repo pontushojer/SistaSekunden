@@ -20,28 +20,27 @@
         table {
             width: 100%;
             border-collapse: separate;
-            border-spacing: 0 10px; /* Space between rows */
-        }
-        th { 
-            color: #8b949e; 
-            font-size: 3.0em; 
-            text-transform: uppercase; 
-            padding-bottom: 5px;
+            border-spacing: 0 8px; /* Space between rows */
         }
         td { 
             background-color: #080816; 
             border-top: 1px solid #30363d;
             border-bottom: 1px solid #30363d;
-            padding: 15px 5px;
+            padding: 8px 5px;
             text-align: center;
+            vertical-align: middle;
         }
         /* Rounded corners for rows */
         td:first-child { border-left: 1px solid #30363d; border-radius: 8px 0 0 8px; text-align: left; padding-left: 15px; }
         td:last-child { border-right: 1px solid #30363d; border-radius: 0 8px 8px 0; }
 
-        .blue-text { color: #58a6ff; text-transform: uppercase; font-weight: bold; font-size: 3em; }
-        .line-dest { color: #c1deff; font-size: 3.5em; }
-        .time-val { font-size: 4.7em; }
+        .blue-text { color: #58a6ff; text-transform: uppercase; font-weight: bold; font-size: 2.6em; }
+        .line-dest { color: #c1deff; font-size: 3em; }
+        .time-val { font-size: 4.2em; }
+        .unit { color: #8b949e; font-size: 0.4em; }
+        .leave { white-space: nowrap; line-height: 1.15; border-radius: 6px; }
+        .leave.second { font-size: 0.7em; opacity: 0.85; }
+        .icon { font-size: 0.7em; }
         
         /* Legacy Colors */
         .red { color: #e05656; background-color: rgba(224, 86, 86, 0.05);}
@@ -49,35 +48,30 @@
         .yellow { color: #e3e33f; background-color: rgba(227, 227, 63, 0.01);}
         .green { color: #47b962; }
 
-        hr { border: 0; border-top: 1px solid #30363d; margin: 20px 0; }
-        .caption { color: #8b949e; font-size: 0.8em; text-align: center; }
+        hr { border: 0; border-top: 1px solid #30363d; margin: 10px 0; }
+        .caption { color: #8b949e; font-size: 0.8em; text-align: center; margin: 0; }
     </style>
 </head>
 <body>
     <div class="container">
         {% if departures %}
             <table>
-                <thead>
-                    <tr>
-                        <th style="width: 55%;"></th>
-                        <th style="width: 15%;">OM</th>
-                        <th style="width: 15%;">GÅ</th>
-                        <th style="width: 15%;">CYKLA</th>
-                    </tr>
-                </thead>
                 <tbody>
                     {% for d in departures %}
+                    {# Modes due soonest first #}
+                    {% set opts = [] %}
+                    {% if d.show_walk %}{% set _ = opts.append(("🚶", d.walk_leave_in, d.walk_color)) %}{% endif %}
+                    {% if d.show_bike %}{% set _ = opts.append(("🚲", d.bike_leave_in, d.bike_color)) %}{% endif %}
                     <tr>
-                        <td>
+                        <td style="width: 58%;">
                             <div class="blue-text">{{ d.stop_name }}</div>
                             <div class="line-dest">{{ d.line }} {{ d.destination }}</div>
                         </td>
-                        <td class="time-val">{{ d.departure_minutes }}</td>
-                        <td class="time-val {{ d.walk_color }}">
-                            {% if d.show_walk %}{{ d.walk_leave_in }}{% else %}{% endif %}
-                        </td>
-                        <td class="time-val {{ d.bike_color }}">
-                            {% if d.show_bike %}{{ d.bike_leave_in }}{% else %}{% endif %}
+                        <td class="time-val" style="width: 17%;">{{ d.departure_minutes }}<span class="unit"> min</span></td>
+                        <td class="time-val" style="width: 25%;">
+                            {% for o in opts|sort(attribute=1) %}
+                            <div class="leave {{ o[2] }}{% if not loop.first %} second{% endif %}"><span class="icon">{{ o[0] }}</span> {{ o[1] }}</div>
+                            {% endfor %}
                         </td>
                     </tr>
                     {% endfor %}
