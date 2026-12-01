@@ -39,9 +39,9 @@
         .time-val { font-size: 4.2em; }
         .unit { color: #8b949e; font-size: 0.4em; }
         .leave { white-space: nowrap; line-height: 1.2; border-radius: 6px; padding: 2px 0; }
-        /* Icon and number share one middle line so they stay vertically centred */
-        .icon, .num { display: inline-block; vertical-align: middle; line-height: 1; }
-        .icon { font-size: 0.75em; margin-right: 0.15em; }
+        /* SVG icon scales with the font size and takes the text colour */
+        .icon { display: inline-block; vertical-align: middle; width: 1em; height: 1em; fill: currentColor; margin-right: 0.1em; }
+        .num { display: inline-block; vertical-align: middle; line-height: 1; }
         
         /* Legacy Colors */
         .red { color: #e05656; background-color: rgba(224, 86, 86, 0.05);}
@@ -61,8 +61,8 @@
                     {% for d in departures %}
                     {# Only the most pressing mode; bike shows once the walking window has passed #}
                     {% set opts = [] %}
-                    {% if d.show_walk %}{% set _ = opts.append(("🚶", d.walk_leave_in, d.walk_color)) %}{% endif %}
-                    {% if d.show_bike %}{% set _ = opts.append(("🚲", d.bike_leave_in, d.bike_color)) %}{% endif %}
+                    {% if d.show_walk %}{% set _ = opts.append(("walk", d.walk_leave_in, d.walk_color)) %}{% endif %}
+                    {% if d.show_bike %}{% set _ = opts.append(("bike", d.bike_leave_in, d.bike_color)) %}{% endif %}
                     {% set best = (opts|sort(attribute=1))|first %}
                     <tr>
                         <td style="width: 58%;">
@@ -72,7 +72,13 @@
                         <td class="time-val" style="width: 17%;">{{ d.departure_minutes }}<span class="unit"> min</span></td>
                         <td class="time-val" style="width: 25%;">
                             {% if best %}
-                            <div class="leave {{ best[2] }}"><span class="icon">{{ best[0] }}</span><span class="num">{{ best[1] }}</span></div>
+                            <div class="leave {{ best[2] }}">
+                                {% if best[0] == "walk" %}
+                                <svg class="icon" viewBox="0 0 24 24" aria-label="Gå"><path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7"/></svg>
+                                {% else %}
+                                <svg class="icon" viewBox="0 0 24 24" aria-label="Cykla"><path d="M15.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM5 12c-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5-2.2-5-5-5zm0 8.5c-1.9 0-3.5-1.6-3.5-3.5s1.6-3.5 3.5-3.5 3.5 1.6 3.5 3.5-1.6 3.5-3.5 3.5zM10.8 10.5l2.4-2.4.8.8c1.3 1.3 3 2.1 5.1 2.1V9c-1.5 0-2.7-.6-3.6-1.5l-1.9-1.9c-.5-.4-1-.6-1.6-.6s-1.1.2-1.4.6L7.8 8.4c-.4.4-.6.9-.6 1.4 0 .6.2 1.1.6 1.4L11 14v5h2v-6.5l-2.2-2zM19 12c-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5-2.2-5-5-5zm0 8.5c-1.9 0-3.5-1.6-3.5-3.5s1.6-3.5 3.5-3.5 3.5 1.6 3.5 3.5-1.6 3.5-3.5 3.5z"/></svg>
+                                {% endif %}<span class="num">{{ best[1] }}</span>
+                            </div>
                             {% endif %}
                         </td>
                     </tr>
